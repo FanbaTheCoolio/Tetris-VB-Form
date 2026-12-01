@@ -172,7 +172,7 @@
                 AttemptLeftRotation()
                 KeyDelayCounter = 0
             End If
-            If keys.ContainsKey(KeyCode.R) AndAlso keys(KeyCode.R) Then
+            If keys.ContainsKey(KeyCode.R) AndAlso keys(KeyCode.R) Or (keys.ContainsKey(KeyCode.UpArrow) AndAlso keys(KeyCode.UpArrow)) Then
                 AttemptRightRotation()
                 KeyDelayCounter = 0
             End If
@@ -197,7 +197,7 @@
         End If
 
         If softDropCounter >= SOFT_DROP_INTERVAL Then
-            If (keys.ContainsKey(KeyCode.S) AndAlso keys(KeyCode.S)) Then
+            If (keys.ContainsKey(KeyCode.S) AndAlso keys(KeyCode.S)) Or (keys.ContainsKey(KeyCode.DownArrow) AndAlso keys(KeyCode.DownArrow)) Then
                 SoftDrop()
                 softDropCounter = 0
             End If
@@ -251,13 +251,13 @@
     End Sub
     Private Sub AttemptRightRotation()
         If currentTetromino.GetShapeType = TetrominoType.O_Piece Then Return
-        For Each kick In currentTetromino.GetKicks(currentTetromino.GetNewRotation(DirectionType.Right))
-            Dim canRotateRight As Boolean = True
 
-            Dim kickOffsetX = currentTetromino.GetXPosition + kick.X
-            Dim kickOffsetY = currentTetromino.GetYPosition + kick.Y
+        Dim canRotateRight As Boolean = True
 
-            For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Right)
+        Dim kickOffsetX = currentTetromino.GetXPosition
+        Dim kickOffsetY = currentTetromino.GetYPosition
+
+        For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Right)
                 Dim brickXPosition = kickOffsetX + relativePosition.X
                 Dim brickYPosition = kickOffsetY + relativePosition.Y
 
@@ -266,23 +266,22 @@
                 End If
             Next
             If canRotateRight Then
-                currentTetromino.Rotate(DirectionType.Right, kick)
-                audioManager.PlaySFX(SoundEffect.RotatePiece)
+            currentTetromino.Rotate(DirectionType.Right)
+            audioManager.PlaySFX(SoundEffect.RotatePiece)
                 Exit Sub
             End If
-        Next
 
     End Sub
 
     Private Sub AttemptLeftRotation()
         If currentTetromino.GetShapeType = TetrominoType.O_Piece Then Return
-        For Each kick In currentTetromino.GetKicks(currentTetromino.GetNewRotation(DirectionType.Left))
-            Dim canRotateRight As Boolean = True
 
-            Dim kickOffsetX = currentTetromino.GetXPosition + kick.X
-            Dim kickOffsetY = currentTetromino.GetYPosition + kick.Y
+        Dim canRotateRight As Boolean = True
 
-            For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Left)
+        Dim kickOffsetX = currentTetromino.GetXPosition
+        Dim kickOffsetY = currentTetromino.GetYPosition
+
+        For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Left)
                 Dim brickXPosition = kickOffsetX + relativePosition.X
                 Dim brickYPosition = kickOffsetY + relativePosition.Y
 
@@ -292,11 +291,11 @@
                 End If
             Next
             If canRotateRight Then
-                currentTetromino.Rotate(DirectionType.Left, kick)
-                audioManager.PlaySFX(SoundEffect.RotatePiece)
+            currentTetromino.Rotate(DirectionType.Left)
+            audioManager.PlaySFX(SoundEffect.RotatePiece)
                 Exit Sub
             End If
-        Next
+
     End Sub
     Public Overrides Sub HandleClick(mouseX As Integer, mouseY As Integer)
         For Each button In buttons
@@ -382,10 +381,10 @@
 
     Private Sub AddScore(linesCleared As Integer)
         Select Case linesCleared
-            Case 1 : gameScore += 100
-            Case 2 : gameScore += 300
-            Case 3 : gameScore += 500
-            Case 4 : gameScore += 800
+            Case 1 : gameScore += (100 * level)
+            Case 2 : gameScore += 300 * level
+            Case 3 : gameScore += 500 * level
+            Case 4 : gameScore += 800 * level
         End Select
     End Sub
 
@@ -415,6 +414,9 @@
     End Sub
 
     Private Sub DrawHeldPiece(g As Graphics)
+
+    End Sub
+    Private Sub DrawGhostPiece(g As Graphics)
 
     End Sub
     Private Sub DrawNextPiece(g As Graphics)

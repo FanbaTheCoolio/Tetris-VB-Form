@@ -1,6 +1,8 @@
 ﻿Public Enum KeyCode
     LeftArrow = 37
     RightArrow = 39
+    UpArrow = 38
+    DownArrow = 40
     Space = 32
     R = 82
     Q = 81

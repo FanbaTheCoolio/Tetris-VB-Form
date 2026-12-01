@@ -85,7 +85,9 @@
         Next
         Return linesCleared
     End Function
+    Public Function GetLowestPosition(tetromino As Tetromino)
 
+    End Function
     Public Function IsValidPosition(newX As Integer, newY As Integer) As Boolean
         Dim xPosCondition As Boolean = (newX >= 0 And newX <= gridWidth)
         Dim yPosCondition As Boolean = (newY >= 0 And newY <= gridHeight)

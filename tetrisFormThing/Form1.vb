@@ -18,7 +18,7 @@ Imports NAudio.Wave
 
 
 Public Class Form1
-    Public ApplicationName As String = "2D Gfx Framework"
+    Public ApplicationName As String = "Tetris"
     Public Shared DisplaySize As Size = New Size(800, 800)
     Public FrameInterval As Integer = 16 ' Time in milliseconds between each frame render. 16 milliseconds is approximately 60 FPS (Frames Per Second)
     ' If a key is held down, this is the number of frames between each repeat. Set as 0 for no delay
