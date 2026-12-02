@@ -34,7 +34,7 @@
         Next
         Return False
     End Function
-    Public Function IsGameOver(upcomingPiece As TetrominoType, spawnPosition As Point) As Boolean
+    Public Function IsGameOver(upcomingPiece As TetrominoType, spawnPosition As Block) As Boolean
         Dim upcomingTetromino As New Tetromino(upcomingPiece, spawnPosition)
         For Each relativePosition In upcomingTetromino.GetBlockRelativePositions
             Dim brickXPosition = upcomingTetromino.GetXPosition + relativePosition.X

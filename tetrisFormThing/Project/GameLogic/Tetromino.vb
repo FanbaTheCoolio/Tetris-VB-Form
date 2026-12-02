@@ -1,11 +1,11 @@
 ﻿Public Class Tetromino
-    Private position As Point
+    Private position As Block
     Private shapeType As TetrominoType
     Private blockRelativePositions() As Block
     Private centreOfRotation As Block
 
     ' Private shape  i'll do this later since its gonna be awkward.
-    Sub New(shapeType As TetrominoType, position As Point)
+    Sub New(shapeType As TetrominoType, position As Block)
 
         Me.position.X = position.X
         Me.position.Y = position.Y
@@ -43,7 +43,7 @@
         Return rotationRelativePosition
     End Function
 
-    Public Sub Rotate(direction As DirectionType, kick As Point)
+    Public Sub Rotate(direction As DirectionType)
         Dim rightMultiplier As Integer = 1
         Dim leftMultiplier As Integer = 1
         If direction = DirectionType.Right Then
@@ -54,8 +54,7 @@
             leftMultiplier *= -1
         End If
 
-        position.X += kick.X
-        position.Y += kick.Y
+
 
         For i As Integer = 0 To blockRelativePositions.Length - 1
             Dim currentblock = blockRelativePositions(i)

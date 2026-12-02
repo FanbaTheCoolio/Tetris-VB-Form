@@ -17,7 +17,7 @@
 
     Private currentTetromino As Tetromino
     Private tetrominoBag As New CyclicQueue(Of TetrominoType)(7)
-    Private ReadOnly SPAWN_POSITION As New Point(5, 0)
+    Private ReadOnly SPAWN_POSITION As New Block(5, 0)
     Private tetrominoGravityInterval As Integer = 1
     Private tetrominoGravityTimer As New Stopwatch()
     'Private tetrominoDelayCounter As Integer = 0
@@ -69,9 +69,9 @@
     Private gridStartPositionX As Integer
     Private Const GRID_START_POSITION_Y As Integer = 0
 
-    Private scorePosition As Point
+    Private scorePosition As Block
 
-    Private rightOfGridAnchor As New Point
+    Private rightOfGridAnchor As New Block
     Private previewAnchorX As Integer
     Private previewAnchorY As Integer
 
@@ -254,14 +254,12 @@
 
         Dim canRotateRight As Boolean = True
 
-        Dim kickOffsetX = currentTetromino.GetXPosition
-        Dim kickOffsetY = currentTetromino.GetYPosition
 
         For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Right)
-                Dim brickXPosition = kickOffsetX + relativePosition.X
-                Dim brickYPosition = kickOffsetY + relativePosition.Y
+            Dim brickXPosition = currentTetromino.GetXPosition + relativePosition.X
+            Dim brickYPosition = currentTetromino.GetYPosition + relativePosition.Y
 
-                If Not board.IsValidPosition(brickXPosition, brickYPosition) Then
+            If Not board.IsValidPosition(brickXPosition, brickYPosition) Then
                     canRotateRight = False
                 End If
             Next
@@ -278,19 +276,17 @@
 
         Dim canRotateRight As Boolean = True
 
-        Dim kickOffsetX = currentTetromino.GetXPosition
-        Dim kickOffsetY = currentTetromino.GetYPosition
 
         For Each relativePosition In currentTetromino.GetPotentialRotation(DirectionType.Left)
-                Dim brickXPosition = kickOffsetX + relativePosition.X
-                Dim brickYPosition = kickOffsetY + relativePosition.Y
+            Dim brickXPosition = currentTetromino.GetXPosition + relativePosition.X
+            Dim brickYPosition = currentTetromino.GetYPosition + relativePosition.Y
 
-                If Not board.IsValidPosition(brickXPosition, brickYPosition) Then
-                    canRotateRight = False
+            If Not board.IsValidPosition(brickXPosition, brickYPosition) Then
+                canRotateRight = False
 
-                End If
-            Next
-            If canRotateRight Then
+            End If
+        Next
+        If canRotateRight Then
             currentTetromino.Rotate(DirectionType.Left)
             audioManager.PlaySFX(SoundEffect.RotatePiece)
                 Exit Sub
