@@ -30,12 +30,6 @@ Public Enum TetrominoType
     S_Piece
     Z_Piece
 End Enum
-Public Enum GameState
-    StartMenu
-    Ingame
-    Pause
-    GameOver
-End Enum
 Public Enum DirectionType
     Left
     Right
