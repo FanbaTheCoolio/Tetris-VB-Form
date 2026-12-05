@@ -10,6 +10,7 @@ Public Class AudioManager
     Private sfxVolume As Double = 1.0F
     Private musicVolume As Double = 1.0F
 
+
     Private musicStoppedHandler As EventHandler(Of StoppedEventArgs)
 
     Public Sub New()
@@ -49,6 +50,7 @@ Public Class AudioManager
     End Sub
 
     Public Sub PlayMusic(track As MusicTrack)
+        If Not musicPaths.ContainsKey(track) Then Exit Sub
         StopMusic()
 
         currentMusicReader = New AudioFileReader(musicPaths(track))
