@@ -1,6 +1,4 @@
-﻿Imports System.Runtime
-Imports NAudio.Dmo
-Imports NAudio.Wave
+﻿Imports NAudio.Wave
 
 Public Class AudioManager
     Private sfxPaths As New Dictionary(Of SoundEffect, String)
@@ -11,8 +9,6 @@ Public Class AudioManager
 
     Private sfxVolume As Double = 1.0F
     Private musicVolume As Double = 1.0F
-
-    Private isStoppingMusic As Boolean = False
 
     Private musicStoppedHandler As EventHandler(Of StoppedEventArgs)
 
