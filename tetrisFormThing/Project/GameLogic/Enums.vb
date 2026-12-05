@@ -3,7 +3,6 @@
     RightArrow = 39
     UpArrow = 38
     DownArrow = 40
-    Space = 32
     R = 82
     Q = 81
     A = 65
@@ -42,7 +41,6 @@ Public Enum DirectionType
     Right
 End Enum
 Public Enum SoundEffect
-    Rotate
     LineClear
     MovePiece
     RotatePiece
