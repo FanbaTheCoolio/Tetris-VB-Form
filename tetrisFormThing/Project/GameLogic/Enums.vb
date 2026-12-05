@@ -11,15 +11,6 @@
     Spacebar = 32
     S = 83
 End Enum
-Public Enum PlayerAction
-    LeftRotation
-    RightRotation
-    LeftMovement
-    RightMovement
-    SoftDrop
-    Hold
-    Pause
-End Enum
 Public Enum TetrominoType
     None
     I_Piece
