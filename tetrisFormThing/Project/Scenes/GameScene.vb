@@ -5,8 +5,8 @@
 
 #Region "Grid / Board"
 
-    Private Const GRID_WIDTH As Integer = 8
-    Private Const GRID_HEIGHT As Integer = 18
+    Private Const GRID_WIDTH As Integer = 9
+    Private Const GRID_HEIGHT As Integer = 19
     Private board As New Board(GRID_WIDTH, GRID_HEIGHT)
 
 
@@ -24,7 +24,7 @@
 
 
     Private ReadOnly dropTimes() As Double = {
-    0.8,
+    0.8,  ' Level 0
     0.72,
     0.63,
     0.55,
@@ -33,7 +33,28 @@
     0.3,
     0.22,
     0.13,
-    0.1}
+    0.1,
+    0.08,
+    0.08,
+    0.08,
+    0.07,
+    0.07,
+    0.07,
+    0.05,
+    0.05,
+    0.05,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.02  ' Level 29+
+}
 #End Region
 
 
@@ -56,14 +77,14 @@
     Private hasHeldThisTurn As Boolean = False
     Private completedLines As Integer = 0
     Private Const lineLevelupMultiple As Integer = 5
-    Private level As Integer = 1
+    Private level As Integer = 0
     Private linesNeededToLevelUp As Integer = lineLevelupMultiple
 #End Region
 
 
 #Region "Rendering / Layout"
 
-    Private Const TILE_SIZE As Integer = 40
+    Private tileSize As Integer
     Private shouldDrawButtons As Boolean = True
 
     Private gridStartPositionX As Integer
@@ -78,8 +99,8 @@
     Private Const PREVIEW_BOX_SIZE As Integer = 4
 
 
-    Private Const SCORE_SPACING As Integer = TILE_SIZE \ 2
-    Private Const PREVIEW_SPACING As Integer = TILE_SIZE \ 2
+    Private scoreSpacing As Integer
+    Private previewSpacing As Integer
 
 
     Private ReadOnly BORDER_COLOUR As Color = Color.RebeccaPurple
@@ -100,15 +121,17 @@
         RefillBag()
         KeyDelayCounter = 0
 
-
+        tileSize = screenHeight / (GRID_HEIGHT + 1)
+        scoreSpacing = tileSize / 2
+        previewSpacing = tileSize / 2
 
         currentTetromino = New Tetromino(tetrominoBag.Dequeue, SPAWN_POSITION)
 
 
 
-        gridStartPositionX = (screenWidth - (TILE_SIZE * GRID_WIDTH) - TILE_SIZE) / 2
-        previewAnchorX = ((gridStartPositionX + ((GRID_WIDTH)) * TILE_SIZE) + (TILE_SIZE * 2))
-        previewAnchorY = TILE_SIZE * 2
+        gridStartPositionX = (screenWidth - (tileSize * GRID_WIDTH) - tileSize) / 2
+        previewAnchorX = ((gridStartPositionX + ((GRID_WIDTH)) * tileSize) + (tileSize * 2))
+        previewAnchorY = tileSize * 2
 
 
 
@@ -132,7 +155,10 @@
 
 
         scorePosition.X = pauseButtonCentreX
-        scorePosition.Y = pauseButtonCentreY + (pauseButtonHeight + SCORE_SPACING)
+        scorePosition.Y = pauseButtonCentreY + (pauseButtonHeight + scoreSpacing)
+
+
+
 
         tetrominoGravityTimer.Start()
         audioManager.PlayMusic(MusicTrack.gameTrack)
@@ -149,7 +175,11 @@
         'tetrominoDelayCounter += 1
 
         If tetrominoGravityTimer.Elapsed.TotalSeconds >= dropTimes(level) Or softDropDebounce Then
+            If softDropDebounce Then
+                gameScore += 1
+            End If
             softDropDebounce = False
+
 
             If board.ShouldBeLocked(currentTetromino) Then
                 LockPiece()
@@ -206,10 +236,16 @@
         End If
     End Sub
     Private Sub HardDrop()
+        Dim totalCellsDropped As Integer = 0
+
         While Not board.ShouldBeLocked(currentTetromino)
             currentTetromino.Update()
+            totalCellsDropped += 1
         End While
+
+        gameScore += (totalCellsDropped * 2)
     End Sub
+
     Private Sub AttemptLeftMovement()
 
         Dim canMoveLeft As Boolean = True
@@ -260,14 +296,14 @@
             Dim brickYPosition = currentTetromino.GetYPosition + relativePosition.Y
 
             If Not board.IsValidPosition(brickXPosition, brickYPosition) Then
-                    canRotateRight = False
-                End If
-            Next
-            If canRotateRight Then
+                canRotateRight = False
+            End If
+        Next
+        If canRotateRight Then
             currentTetromino.Rotate(DirectionType.Right)
             audioManager.PlaySFX(SoundEffect.RotatePiece)
-                Exit Sub
-            End If
+            Exit Sub
+        End If
 
     End Sub
 
@@ -289,8 +325,8 @@
         If canRotateRight Then
             currentTetromino.Rotate(DirectionType.Left)
             audioManager.PlaySFX(SoundEffect.RotatePiece)
-                Exit Sub
-            End If
+            Exit Sub
+        End If
 
     End Sub
     Public Overrides Sub HandleClick(mouseX As Integer, mouseY As Integer)
@@ -307,7 +343,7 @@
     Private Sub LockPiece()
         board.LockPiece(currentTetromino)
         Dim currentLinesCompleted = board.ClearLines()
-        Debug.WriteLine(currentLinesCompleted)
+
 
         If currentLinesCompleted <> 0 Then
             completedLines += currentLinesCompleted
@@ -316,7 +352,7 @@
         End If
 
 
-        AddScore(currentLinesCompleted)
+        AddScoreForLines(currentLinesCompleted)
 
 
         Dim upcomingPiece As TetrominoType = tetrominoBag.Peek
@@ -332,15 +368,17 @@
         hasHeldThisTurn = False
     End Sub
     Private Sub UpdateGravity()
-        If completedLines > linesNeededToLevelUp Then
-            linesNeededToLevelUp += lineLevelupMultiple
 
+        If completedLines >= linesNeededToLevelUp Then
+            linesNeededToLevelUp += lineLevelupMultiple
             If level < (dropTimes.Length - 1) Then
                 level += 1
-
-
             End If
         End If
+
+        Debug.WriteLine("Level : " & level)
+        Debug.WriteLine("Drop time : " & dropTimes(level))
+        Debug.WriteLine("Current lines cleared" & completedLines)
     End Sub
     Private Sub SpawnNextTetrominoPiece()
         currentTetromino = New Tetromino(tetrominoBag.Dequeue, SPAWN_POSITION)
@@ -375,14 +413,19 @@
         tetrominoBag.Randomise()
     End Sub
 
-    Private Sub AddScore(linesCleared As Integer)
+    Private Sub AddScoreForLines(linesCleared As Integer)
+        Dim levelMultiplier = level + 1
         Select Case linesCleared
-            Case 1 : gameScore += (100 * level)
-            Case 2 : gameScore += 300 * level
-            Case 3 : gameScore += 500 * level
-            Case 4 : gameScore += 800 * level
+            Case 1 : gameScore += 100 * levelMultiplier
+            Case 2 : gameScore += 300 * levelMultiplier
+            Case 3 : gameScore += 500 * levelMultiplier
+            Case 4 : gameScore += 800 * levelMultiplier
         End Select
     End Sub
+
+
+
+
 
 #End Region
 
@@ -430,18 +473,18 @@
 
 
         For Each block In previewTetromino.GetBlockRelativePositions
-            Dim x = previewAnchorX + ((block.X + offsetX) * TILE_SIZE)
-            Dim y = previewAnchorY + (block.Y * TILE_SIZE)
+            Dim x = previewAnchorX + ((block.X + offsetX) * tileSize)
+            Dim y = previewAnchorY + (block.Y * tileSize)
 
-            g.FillRectangle(New SolidBrush(previewTetromino.GetTileColour), x, y, TILE_SIZE, TILE_SIZE)
-            g.DrawRectangle(Pens.Black, x, y, TILE_SIZE, TILE_SIZE)
+            g.FillRectangle(New SolidBrush(previewTetromino.GetTileColour), x, y, tileSize, tileSize)
+            g.DrawRectangle(Pens.Black, x, y, tileSize, tileSize)
         Next
 
 
         Dim previewFont As Font = New Font("Consolas", 20, FontStyle.Bold)
         Dim labelString As String = "Preview"
 
-        Dim previewLabelYPosition As Integer = previewAnchorY - (PREVIEW_SPACING * 2)
+        Dim previewLabelYPosition As Integer = previewAnchorY - (previewSpacing * 2)
         g.DrawString(labelString, previewFont, New SolidBrush(Color.Black), previewAnchorX, previewLabelYPosition)
     End Sub
 
@@ -453,15 +496,15 @@
     End Sub
     Private Sub DrawBorders(g As Graphics)
         g.FillRectangle(New SolidBrush(BORDER_COLOUR), 0, 0, gridStartPositionX, screenHeight)
-        g.FillRectangle(New SolidBrush(BORDER_COLOUR), gridStartPositionX + (TILE_SIZE * GRID_WIDTH) + TILE_SIZE, 0, screenWidth, screenHeight)
+        g.FillRectangle(New SolidBrush(BORDER_COLOUR), gridStartPositionX + (tileSize * GRID_WIDTH) + tileSize, 0, screenWidth, screenHeight)
     End Sub
     Private Sub DrawCurrentPiece(g As Graphics)
 
         For Each relativePosition In currentTetromino.GetBlockRelativePositions
-            Dim currentTileXPosition = gridStartPositionX + ((currentTetromino.GetXPosition + relativePosition.X) * TILE_SIZE)
-            Dim currentTileYPosition = GRID_START_POSITION_Y + ((currentTetromino.GetYPosition + relativePosition.Y) * TILE_SIZE)
-            g.FillRectangle(New SolidBrush(currentTetromino.GetTileColour), currentTileXPosition, currentTileYPosition, TILE_SIZE, TILE_SIZE)
-            g.DrawRectangle(New Pen(Color.Black), currentTileXPosition, currentTileYPosition, TILE_SIZE, TILE_SIZE)
+            Dim currentTileXPosition = gridStartPositionX + ((currentTetromino.GetXPosition + relativePosition.X) * tileSize)
+            Dim currentTileYPosition = GRID_START_POSITION_Y + ((currentTetromino.GetYPosition + relativePosition.Y) * tileSize)
+            g.FillRectangle(New SolidBrush(currentTetromino.GetTileColour), currentTileXPosition, currentTileYPosition, tileSize, tileSize)
+            g.DrawRectangle(New Pen(Color.Black), currentTileXPosition, currentTileYPosition, tileSize, tileSize)
         Next
 
 
@@ -469,12 +512,12 @@
     Private Sub DrawLockedPieces(g As Graphics)
         For columns = 0 To GRID_HEIGHT
             For rows = 0 To GRID_WIDTH
-                Dim currentTileXPosition = gridStartPositionX + (rows * TILE_SIZE)
-                Dim currentTileYPosition = GRID_START_POSITION_Y + (columns * TILE_SIZE)
-                g.DrawRectangle(Pens.Gray, currentTileXPosition, currentTileYPosition, TILE_SIZE, TILE_SIZE)
+                Dim currentTileXPosition = gridStartPositionX + (rows * tileSize)
+                Dim currentTileYPosition = GRID_START_POSITION_Y + (columns * tileSize)
+                g.DrawRectangle(Pens.Gray, currentTileXPosition, currentTileYPosition, tileSize, tileSize)
                 If board.GetCell(rows, columns) <> TetrominoType.None Then
-                    g.FillRectangle(New SolidBrush(SceneManager.GetTetrominoColour(board.GetCell(rows, columns))), currentTileXPosition, currentTileYPosition, TILE_SIZE, TILE_SIZE)
-                    g.DrawRectangle(New Pen(Color.Black), currentTileXPosition, currentTileYPosition, TILE_SIZE, TILE_SIZE)
+                    g.FillRectangle(New SolidBrush(SceneManager.GetTetrominoColour(board.GetCell(rows, columns))), currentTileXPosition, currentTileYPosition, tileSize, tileSize)
+                    g.DrawRectangle(New Pen(Color.Black), currentTileXPosition, currentTileYPosition, tileSize, tileSize)
                 End If
             Next
         Next

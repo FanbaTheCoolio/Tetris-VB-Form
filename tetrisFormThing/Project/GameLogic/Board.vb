@@ -62,7 +62,8 @@
     End Sub
     Public Function ClearLines()
         Dim linesCleared As Integer = 0
-        For y As Integer = 0 To gridHeight
+        Dim y As Integer = 0
+        While y <= gridHeight
             Dim isLineClear As Boolean = True
             For x As Integer = 0 To gridWidth
                 If board(x, y) = TetrominoType.None Then
@@ -81,8 +82,13 @@
                         board(gravityX, gravityY + 1) = board(gravityX, gravityY)
                     Next
                 Next
+                For x As Integer = 0 To gridWidth
+                    board(x, 0) = TetrominoType.None
+                Next
+            Else
+                y += 1
             End If
-        Next
+        End While
         Return linesCleared
     End Function
     Public Function GetLowestPosition(tetromino As Tetromino)
